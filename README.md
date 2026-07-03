@@ -18,6 +18,8 @@ To ensure a rigorous quantitative analysis (e.g., for statistical testing like a
     *   **Execution Time:** Calculated precisely in milliseconds ($ms$) per path configuration.
     *   **Node Exploration Count:** Total number of spatial voxel processing cycles executed.
     *   **Path Length / Optimality:** The final total vector distance of the generated path.
+    *   **Success Rate:** The percentage of successful trials in reaching the destination point.
+    *   **Replanning Efficiency:** The efficiency of the algorithm to change and recalculate routes based on environmental changes.
 
 ---
 
