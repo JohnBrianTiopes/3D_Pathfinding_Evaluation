@@ -65,4 +65,26 @@ public class GridVoxelizer : MonoBehaviour
     /// Helper property tool to pass the runtime grid configuration to your pathfinder algorithms
     /// </summary>
     public Node[,,] GetGrid => grid;
+
+    /// <summary>
+    /// Draws a visual 3D representation of the voxel grid inside the Unity Scene View
+    /// </summary>
+    private void OnDrawGizmos()
+    {
+        // Draw a wireframe bounding box showing the boundaries of your entire testing arena
+        Gizmos.DrawWireCube(transform.position, gridWorldSize);
+
+        if (grid != null)
+        {
+            // Loop through your 3D array matrix to draw each individual node
+            foreach (Node n in grid)
+            {
+                // If walkable = White/Green (Open path). If blocked = Red (Obstacle)
+                Gizmos.color = (n.isWalkable) ? new Color(1, 1, 1, 0.3f) : new Color(1, 0, 0, 0.8f);
+
+                // Draw a small physical cube representing the voxel area
+                Gizmos.DrawCube(n.worldPosition, Vector3.one * (nodeDiameter * 0.9f));
+            }
+        }
+    }
 }
