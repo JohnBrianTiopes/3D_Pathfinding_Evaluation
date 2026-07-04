@@ -10,6 +10,12 @@ public class GridVoxelizer : MonoBehaviour
     [Header("Layer Masks for Obstacles")]
     public LayerMask unwalkableMask;  // Collision layer used to detect static/dynamic obstacles
 
+    [Header("Presentation Settings (Defense Mode)")]
+    public bool instantiatePhysicalCubes = true; // Set to TRUE for your defense presentation!
+    public GameObject voxelCubePrefab;             // Drag a simple cube prefab here
+    public Material walkableMaterial;             // Green/White transparent material
+    public Material blockedMaterial;              // Red transparent material
+
     private Node[,,] grid;            // The master 3D spatial matrix matrix
     private float nodeDiameter;
     private int gridSizeX, gridSizeY, gridSizeZ;
@@ -27,7 +33,7 @@ public class GridVoxelizer : MonoBehaviour
 
     /// <summary>
     /// Loops through a 3D coordinate space to instantiate your voxel nodes
-    /// and check for environmental obstacle intersections via physics overlap.
+    /// and optionally create physical mesh representations for defense presentation.
     /// </summary>
     public void CreateGrid()
     {
@@ -38,6 +44,10 @@ public class GridVoxelizer : MonoBehaviour
             - Vector3.right * gridWorldSize.x / 2
             - Vector3.up * gridWorldSize.y / 2
             - Vector3.forward * gridWorldSize.z / 2;
+
+        // Container GameObject to keep the Hierarchy window clean
+        GameObject container = new GameObject("VoxelDisplayContainer");
+        container.transform.parent = this.transform;
 
         for (int x = 0; x < gridSizeX; x++)
         {
@@ -56,6 +66,22 @@ public class GridVoxelizer : MonoBehaviour
 
                     // Instantiate the pure C# data node inside our multi-dimensional array matrix
                     grid[x, y, z] = new Node(isWalkable, worldPoint, x, y, z);
+
+                    // --- PRESENTATION RENDERING ---
+                    if (instantiatePhysicalCubes && voxelCubePrefab != null)
+                    {
+                        // Spawn a physical game cube in the scene
+                        GameObject cubeDisplay = Instantiate(voxelCubePrefab, worldPoint, Quaternion.identity);
+                        cubeDisplay.transform.localScale = Vector3.one * (nodeDiameter * 0.95f); // Minor gap for grid layout clarity
+                        cubeDisplay.transform.parent = container.transform;
+
+                        // Set the correct material based on walkability
+                        MeshRenderer mr = cubeDisplay.GetComponent<MeshRenderer>();
+                        if (mr != null)
+                        {
+                            mr.material = (isWalkable) ? walkableMaterial : blockedMaterial;
+                        }
+                    }
                 }
             }
         }
@@ -74,15 +100,12 @@ public class GridVoxelizer : MonoBehaviour
         // Draw a wireframe bounding box showing the boundaries of your entire testing arena
         Gizmos.DrawWireCube(transform.position, gridWorldSize);
 
-        if (grid != null)
+        if (grid != null && !instantiatePhysicalCubes)
         {
-            // Loop through your 3D array matrix to draw each individual node
+            // Loop through your 3D array matrix to draw each individual node (Only if physical cubes are off)
             foreach (Node n in grid)
             {
-                // If walkable = White/Green (Open path). If blocked = Red (Obstacle)
                 Gizmos.color = (n.isWalkable) ? new Color(1, 1, 1, 0.3f) : new Color(1, 0, 0, 0.8f);
-
-                // Draw a small physical cube representing the voxel area
                 Gizmos.DrawCube(n.worldPosition, Vector3.one * (nodeDiameter * 0.9f));
             }
         }
