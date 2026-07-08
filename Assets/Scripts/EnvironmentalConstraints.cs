@@ -22,6 +22,8 @@ public class EnvironmentalConstraints : MonoBehaviour
 
         GenerateDynamicObstacles();
         RandomizePositions();
+
+        gridSystem.GetComponent<JumpPointSearch3D>().FindPath();
     }
 
     public void GenerateDynamicObstacles()

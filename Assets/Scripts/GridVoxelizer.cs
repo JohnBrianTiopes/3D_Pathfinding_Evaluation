@@ -16,12 +16,30 @@ public class GridVoxelizer : MonoBehaviour
     public Material walkableMaterial;
     public Material blockedMaterial;
 
-    private Node[,,] grid;
+    // --- CHANGED TO PUBLIC SO JPS CAN READ THEM ---
+    public Node[,,] grid;
     private float nodeDiameter;
-    private int gridSizeX, gridSizeY, gridSizeZ;
+    public int gridSizeX, gridSizeY, gridSizeZ;
 
     // Track the active container so we can delete old frames
     private GameObject currentContainer;
+
+    public Node GetNodeFromWorldPosition(Vector3 worldPosition)
+    {
+        float percentX = (worldPosition.x + gridWorldSize.x / 2) / gridWorldSize.x;
+        float percentY = (worldPosition.y + gridWorldSize.y / 2) / gridWorldSize.y;
+        float percentZ = (worldPosition.z + gridWorldSize.z / 2) / gridWorldSize.z;
+
+        percentX = Mathf.Clamp01(percentX);
+        percentY = Mathf.Clamp01(percentY);
+        percentZ = Mathf.Clamp01(percentZ);
+
+        int x = Mathf.RoundToInt((gridSizeX - 1) * percentX);
+        int y = Mathf.RoundToInt((gridSizeY - 1) * percentY);
+        int z = Mathf.RoundToInt((gridSizeZ - 1) * percentZ);
+
+        return grid[x, y, z];
+    }
 
     private void Awake()
     {
@@ -29,12 +47,15 @@ public class GridVoxelizer : MonoBehaviour
         gridSizeX = Mathf.RoundToInt(gridWorldSize.x / nodeDiameter);
         gridSizeY = Mathf.RoundToInt(gridWorldSize.y / nodeDiameter);
         gridSizeZ = Mathf.RoundToInt(gridWorldSize.z / nodeDiameter);
+
+        // --- CHANGED: Added initialization here so data exists before pathfinders execute ---
+        CreateGrid();
     }
 
-    // Update is called once per frame - this makes it dynamic!
+    // --- CHANGED: Cleaned out the infinite loop generator to fix frame lag ---
     private void Update()
     {
-        CreateGrid();
+        // Keep empty for static environment layout; run CreateGrid() manually if environment resets
     }
 
     /// <summary>
