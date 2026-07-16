@@ -9,8 +9,8 @@ public class EnvironmentalConstraints : MonoBehaviour
     public Transform targetMarker;        // Drag your TargetMarker here
 
     [Header("Generation Settings")]
-    public int numberOfWalls = 5;
-    public Vector3 wallScale = new Vector3(5f, 4f, 1f);
+    public int numberOfWalls = 4;
+    public Vector3 wallScale = new Vector3(3f, 4f, 1f);
 
     private void Start()
     {
@@ -22,6 +22,8 @@ public class EnvironmentalConstraints : MonoBehaviour
 
         GenerateDynamicObstacles();
         RandomizePositions();
+
+        gridSystem.CreateGrid();
     }
 
     public void GenerateDynamicObstacles()
@@ -50,37 +52,52 @@ public class EnvironmentalConstraints : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Places the Start and Target markers at completely randomized locations within the 30x10x30 grid boundaries.
-    /// </summary>
     public void RandomizePositions()
     {
         Vector3 center = gridSystem.transform.position;
         Vector3 size = gridSystem.gridWorldSize;
 
-        // Keep markers safely 1.5 units inside the outer boundaries
         float padding = 1.5f;
         float minX = center.x - (size.x / 2f) + padding;
         float maxX = center.x + (size.x / 2f) - padding;
         float minZ = center.z - (size.z / 2f) + padding;
         float maxZ = center.z + (size.z / 2f) - padding;
+        float floatY = center.y;
 
-        // Floating height above the ground level of the grid
-        float floatY = center.y + 1.5f;
+        int obstacleLayerMask = LayerMask.GetMask("Obstacle");
 
-        // 1. Assign Random Position to Start Marker
-        Vector3 randomStartPos = new Vector3(Random.Range(minX, maxX), floatY, Random.Range(minZ, maxZ));
+        // 1. Assign Safe Random Position to Start Marker
+        Vector3 randomStartPos = Vector3.zero;
+        bool safeStartFound = false;
+        int safetyLoop1 = 0;
+
+        while (!safeStartFound && safetyLoop1 < 100)
+        {
+            randomStartPos = new Vector3(Random.Range(minX, maxX), floatY, Random.Range(minZ, maxZ));
+            if (!Physics.CheckSphere(randomStartPos, 1f, obstacleLayerMask))
+            {
+                safeStartFound = true;
+            }
+            safetyLoop1++;
+        }
         startMarker.position = randomStartPos;
 
-        // 2. Assign Random Position to Target Marker
-        Vector3 randomTargetPos = new Vector3(Random.Range(minX, maxX), floatY, Random.Range(minZ, maxZ));
+        // 2. Assign Safe Random Position to Target Marker
+        Vector3 randomTargetPos = Vector3.zero;
+        bool safeTargetFound = false;
+        int safetyLoop2 = 0;
 
-        // Simple safety check to ensure target doesn't accidentally spawn right on top of the start
-        while (Vector3.Distance(randomStartPos, randomTargetPos) < 10f)
+        while (!safeTargetFound && safetyLoop2 < 100)
         {
             randomTargetPos = new Vector3(Random.Range(minX, maxX), floatY, Random.Range(minZ, maxZ));
-        }
 
+            if (Vector3.Distance(randomStartPos, randomTargetPos) >= 10f &&
+                !Physics.CheckSphere(randomTargetPos, 1f, obstacleLayerMask))
+            {
+                safeTargetFound = true;
+            }
+            safetyLoop2++;
+        }
         targetMarker.position = randomTargetPos;
     }
 }
