@@ -434,9 +434,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1035473353}
-  - component: {fileID: 1035473352}
   - component: {fileID: 1035473351}
   - component: {fileID: 1035473354}
+  - component: {fileID: 1035473355}
   m_Layer: 0
   m_Name: PathfindingController
   m_TagString: Untagged
@@ -459,18 +459,6 @@ MonoBehaviour:
   voxelizer: {fileID: 1098633310}
   startMarker: {fileID: 1141702485}
   targetMarker: {fileID: 639979661}
---- !u!114 &1035473352
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1035473350}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36ce6f6eaa6e1e94cb97ae29ea38bfd3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::A_Star
 --- !u!4 &1035473353
 Transform:
   m_ObjectHideFlags: 0
@@ -596,6 +584,18 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!114 &1035473355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035473350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78d2081a52e06bd4894459e238893c74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dijkstra
 --- !u!1 &1098633309
 GameObject:
   m_ObjectHideFlags: 0

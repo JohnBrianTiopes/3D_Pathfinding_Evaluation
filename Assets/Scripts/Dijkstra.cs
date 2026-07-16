@@ -1,26 +1,46 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class A_Star : MonoBehaviour, IPathfinder
+public class Dijkstra : MonoBehaviour, IPathfinder
 {
     public PathResult FindPath(Node startNode, Node targetNode, Node[,,] grid)
     {
-        // Track the total number of explored nodes (Metric 2.3)
         int nodesExpanded = 0;
 
         List<Node> openSet = new List<Node>();
         HashSet<Node> closedSet = new HashSet<Node>();
 
+        // TRADITIONAL DIJKSTRA STEP: Initialize all nodes in the grid to infinity
+        int sizeX = grid.GetLength(0);
+        int sizeY = grid.GetLength(1);
+        int sizeZ = grid.GetLength(2);
+
+        for (int x = 0; x < sizeX; x++)
+        {
+            for (int y = 0; y < sizeY; y++)
+            {
+                for (int z = 0; z < sizeZ; z++)
+                {
+                    if (grid[x, y, z] != null)
+                    {
+                        grid[x, y, z].gCost = float.MaxValue; // Set distance to infinity
+                        grid[x, y, z].parent = null;          // Clear previous parents
+                    }
+                }
+            }
+        }
+
+        // Start node distance is 0
+        startNode.gCost = 0;
         openSet.Add(startNode);
 
         while (openSet.Count > 0)
         {
-            // Find node with lowest fCost
+            // Find the node with the absolute lowest accumulated distance (gCost)
             Node currentNode = openSet[0];
             for (int i = 1; i < openSet.Count; i++)
             {
-                if (openSet[i].fCost < currentNode.fCost ||
-                    (openSet[i].fCost == currentNode.fCost && openSet[i].hCost < currentNode.hCost))
+                if (openSet[i].gCost < currentNode.gCost)
                 {
                     currentNode = openSet[i];
                 }
@@ -29,7 +49,6 @@ public class A_Star : MonoBehaviour, IPathfinder
             openSet.Remove(currentNode);
             closedSet.Add(currentNode);
 
-            // Increment our expansion metric every time we expand/explore a node
             nodesExpanded++;
 
             if (currentNode == targetNode)
@@ -45,11 +64,13 @@ public class A_Star : MonoBehaviour, IPathfinder
                     continue;
                 }
 
+                // Relaxation step
                 float newMovementCostToNeighbor = currentNode.gCost + GetDistance(currentNode, neighbor);
-                if (newMovementCostToNeighbor < neighbor.gCost || !openSet.Contains(neighbor))
+
+                // If we found a shorter path to the neighbor, update its distance
+                if (newMovementCostToNeighbor < neighbor.gCost)
                 {
                     neighbor.gCost = newMovementCostToNeighbor;
-                    neighbor.hCost = GetDistance(neighbor, targetNode);
                     neighbor.parent = currentNode;
 
                     if (!openSet.Contains(neighbor))
@@ -60,7 +81,6 @@ public class A_Star : MonoBehaviour, IPathfinder
             }
         }
 
-        // Return an empty path result if no path is found
         return new PathResult(new List<Node>(), nodesExpanded);
     }
 
@@ -68,7 +88,7 @@ public class A_Star : MonoBehaviour, IPathfinder
     {
         List<Node> path = new List<Node>();
         Node currentNode = endNode;
-        int safetyCounter = 0; // Prevent infinite loop freeze
+        int safetyCounter = 0;
 
         while (currentNode != startNode)
         {
