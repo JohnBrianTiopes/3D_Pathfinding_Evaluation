@@ -20,8 +20,21 @@ public class EnvironmentalConstraints : MonoBehaviour
             return;
         }
 
+        // 1. Spawn the dynamic walls FIRST so they exist in the physics world
         GenerateDynamicObstacles();
         RandomizePositions();
+<<<<<<< Updated upstream
+=======
+
+        // 2. NOW tell the voxelizer to scan the scene and create the grid representation
+        gridSystem.CreateGrid();
+
+        PathfindingDriver driver = gridSystem.GetComponent<PathfindingDriver>();
+        if (driver != null)
+        {
+            Debug.Log("Arena setup complete. Press [SPACE] to execute benchmarking run.");
+        }
+>>>>>>> Stashed changes
     }
 
     public void GenerateDynamicObstacles()
@@ -66,7 +79,7 @@ public class EnvironmentalConstraints : MonoBehaviour
         float maxZ = center.z + (size.z / 2f) - padding;
 
         // Floating height above the ground level of the grid
-        float floatY = center.y + 1.5f;
+        float floatY = center.y;
 
         // 1. Assign Random Position to Start Marker
         Vector3 randomStartPos = new Vector3(Random.Range(minX, maxX), floatY, Random.Range(minZ, maxZ));
