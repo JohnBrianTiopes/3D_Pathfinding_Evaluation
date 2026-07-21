@@ -27,6 +27,7 @@ public class PathfindingDriver : MonoBehaviour
 
     void Start()
     {
+<<<<<<< Updated upstream
         if (voxelizer != null)
         {
             voxelizer.CreateGrid();
@@ -35,6 +36,14 @@ public class PathfindingDriver : MonoBehaviour
         dijkstraRunner = CreateRunnerGameObject("Runner_Dijkstra", Color.red, 0.15f, 0.1f);
         aStarRunner = CreateRunnerGameObject("Runner_AStar", Color.green, 0.20f, 0.2f);
         jpsRunner = CreateRunnerGameObject("Runner_JPS3D", Color.cyan, 0.25f, 0.3f);
+=======
+        dijkstraRunner = CreateRunnerGameObject("Runner_Dijkstra", Color.red, 0.15f, 0.1f);
+        aStarRunner = CreateRunnerGameObject("Runner_AStar", Color.green, 0.20f, 0.2f);
+        jpsRunner = CreateRunnerGameObject("Runner_JPS3D", Color.cyan, 0.25f, 0.3f);
+
+        // Runs automatically once on startup!
+        TriggerMultiPathfinding();
+>>>>>>> Stashed changes
     }
 
     private PathRunner CreateRunnerGameObject(string name, Color color, float width, float yOffset)
@@ -59,6 +68,7 @@ public class PathfindingDriver : MonoBehaviour
     {
         if (voxelizer == null || startMarker == null || targetMarker == null) return;
 
+<<<<<<< Updated upstream
         Node startNode = voxelizer.GetNodeFromWorldPosition(startMarker.position);
         Node targetNode = voxelizer.GetNodeFromWorldPosition(targetMarker.position);
 
@@ -72,6 +82,21 @@ public class PathfindingDriver : MonoBehaviour
         if (!startNode.isWalkable || !targetNode.isWalkable)
         {
             UnityEngine.Debug.LogWarning("One of the markers is placed inside or touching a red obstacle box! Pathfinding halted.");
+=======
+        // 1. Rebuild grid to account for active obstacles
+        voxelizer.CreateGrid();
+
+        // 2. ALWAYS randomize marker positions for a new benchmark run
+        RepositionMarkersSafely();
+
+        // 3. Get the fresh nodes after moving
+        Node startNode = voxelizer.GetNodeFromWorldPosition(startMarker.position);
+        Node targetNode = voxelizer.GetNodeFromWorldPosition(targetMarker.position);
+
+        if (startNode == null || targetNode == null || !startNode.isWalkable || !targetNode.isWalkable)
+        {
+            UnityEngine.Debug.LogWarning("Could not find open space for markers. Try again or reduce obstacle count.");
+>>>>>>> Stashed changes
             return;
         }
 
@@ -94,7 +119,11 @@ public class PathfindingDriver : MonoBehaviour
             LogMetrics("Dijkstra (Red)", res, sw.Elapsed.TotalMilliseconds);
             if (res != null && res.Success)
             {
+<<<<<<< Updated upstream
                 dijkstraRunner.AnimatePath(res.Path, startMarker.position, targetMarker.position, 0.1f, animationStepDelay);
+=======
+                dijkstraRunner.AnimatePath(res.Path, startMarker.position, targetMarker.position, 0.02f, animationStepDelay);
+>>>>>>> Stashed changes
             }
             else dijkstraRunner.ClearPath();
         }
@@ -113,7 +142,11 @@ public class PathfindingDriver : MonoBehaviour
             LogMetrics("A* Search (Green)", res, sw.Elapsed.TotalMilliseconds);
             if (res != null && res.Success)
             {
+<<<<<<< Updated upstream
                 aStarRunner.AnimatePath(res.Path, startMarker.position, targetMarker.position, 0.2f, animationStepDelay);
+=======
+                aStarRunner.AnimatePath(res.Path, startMarker.position, targetMarker.position, 0.04f, animationStepDelay);
+>>>>>>> Stashed changes
             }
             else aStarRunner.ClearPath();
         }
@@ -132,7 +165,11 @@ public class PathfindingDriver : MonoBehaviour
             LogMetrics("Modified JPS 3D (Cyan)", res, sw.Elapsed.TotalMilliseconds);
             if (res != null && res.Success)
             {
+<<<<<<< Updated upstream
                 jpsRunner.AnimatePath(res.Path, startMarker.position, targetMarker.position, 0.3f, animationStepDelay);
+=======
+                jpsRunner.AnimatePath(res.Path, startMarker.position, targetMarker.position, 0.06f, animationStepDelay);
+>>>>>>> Stashed changes
             }
             else jpsRunner.ClearPath();
         }
