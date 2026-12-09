@@ -1,4 +1,4 @@
-# An Empirical Evaluation of Heuristic-Driven 3D Pathfinding Algorithms Under Dynamic Environmental Constraints
+# Empirical Evaluation of 3D Pathfinding Algorithms in a Dynamic Environmental Constraints
 
 An academic, high-performance evaluation suite developed in Unity to quantitatively analyze and compare 3D pathfinding algorithms within dynamic voxel environments.
 
