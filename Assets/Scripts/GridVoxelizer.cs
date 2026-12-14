@@ -4,58 +4,48 @@ using UnityEngine;
 public class GridVoxelizer : MonoBehaviour
 {
     [Header("Grid Dimensions")]
-    public Vector3 gridWorldSize = new Vector3(30f, 10f, 30f);
-    public float nodeRadius = 0.5f;
+    public Vector3 gridWorldSize = new Vector3(100f, 30f, 100f);
+    public float nodeRadius = 1.0f;
 
-    [Header("Layer Masks for Obstacles")]
+    [Header("Layer Masks")]
+    public LayerMask terrainLayer;
     public LayerMask unwalkableMask;
 
-    [Header("Presentation Settings (Defense Mode)")]
-    public bool instantiatePhysicalCubes = false; // LOCKED TO FALSE FOR CPU SAFETY
-    public GameObject voxelCubePrefab;
-    public Material walkableMaterial;
-    public Material blockedMaterial;
+    [Header("Presentation Settings")]
+    public bool drawGizmos = true;
 
-    // Public properties so your Modified 3D JPS can read the matrix layout
     public Node[,,] grid;
-    private float nodeDiameter;
+    [HideInInspector] public float nodeDiameter;
     [HideInInspector] public int gridSizeX, gridSizeY, gridSizeZ;
 
-    private GameObject currentContainer;
+    private ProceduralTerrainMesh terrainMesh;
 
     private void Awake()
     {
-        // Zero-bound check to prevent division-by-zero crashes
+        terrainMesh = GetComponent<ProceduralTerrainMesh>();
+        if (terrainMesh != null)
+        {
+            terrainMesh.GenerateTerrain();
+        }
+
+        CreateGrid();
+    }
+
+    public void CreateGrid()
+    {
         if (nodeRadius <= 0f) nodeRadius = 0.5f;
 
-        nodeDiameter = nodeRadius * 2;
+        nodeDiameter = nodeRadius * 2f;
         gridSizeX = Mathf.RoundToInt(gridWorldSize.x / nodeDiameter);
         gridSizeY = Mathf.RoundToInt(gridWorldSize.y / nodeDiameter);
         gridSizeZ = Mathf.RoundToInt(gridWorldSize.z / nodeDiameter);
 
-        // Runs smoothly once at initialization
-        CreateGrid();
-    }
-
-    /// <summary>
-    /// Generates the spatial 3D voxel coordinate matrix safely.
-    /// </summary>
-    public void CreateGrid()
-    {
-        if (currentContainer != null)
-        {
-            Destroy(currentContainer);
-        }
-
         grid = new Node[gridSizeX, gridSizeY, gridSizeZ];
 
         Vector3 worldBottomLeft = transform.position
-            - Vector3.right * gridWorldSize.x / 2
-            - Vector3.up * gridWorldSize.y / 2
-            - Vector3.forward * gridWorldSize.z / 2;
-
-        currentContainer = new GameObject("DynamicVoxelDisplayContainer");
-        currentContainer.transform.parent = this.transform;
+            - Vector3.right * (gridWorldSize.x / 2f)
+            - Vector3.up * (gridWorldSize.y / 2f)
+            - Vector3.forward * (gridWorldSize.z / 2f);
 
         for (int x = 0; x < gridSizeX; x++)
         {
@@ -68,35 +58,72 @@ public class GridVoxelizer : MonoBehaviour
                         + Vector3.up * (y * nodeDiameter + nodeRadius)
                         + Vector3.forward * (z * nodeDiameter + nodeRadius);
 
-                    // Physical layer overlapping collision scan
-                    bool isWalkable = !Physics.CheckSphere(worldPoint, nodeRadius, unwalkableMask);
+                    float groundY = GetTerrainHeightAtPosition(worldPoint);
+
+                    float idealSurfaceY = groundY + nodeRadius;
+                    bool isSurfaceBand = Mathf.Abs(worldPoint.y - idealSurfaceY) <= nodeRadius;
+
+                    bool hasObstacle = Physics.CheckSphere(worldPoint, nodeRadius * 0.75f, unwalkableMask);
+
+                    bool isWalkable = isSurfaceBand && !hasObstacle;
 
                     grid[x, y, z] = new Node(isWalkable, worldPoint, x, y, z);
+                }
+            }
+        }
+    }
 
-                    // This block will now skip safely unless you explicitly enable it for final rendering
-                    if (instantiatePhysicalCubes && voxelCubePrefab != null)
+    public float GetTerrainHeightAtPosition(Vector3 worldPos)
+    {
+        Vector3 rayStart = new Vector3(worldPos.x, transform.position.y + (gridWorldSize.y / 2f) + 50f, worldPos.z);
+
+        if (Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, gridWorldSize.y + 100f, terrainLayer))
+        {
+            return hit.point.y;
+        }
+
+        if (terrainMesh != null)
+        {
+            return terrainMesh.GetHeightAtPosition(worldPos);
+        }
+
+        return transform.position.y - (gridWorldSize.y / 2f);
+    }
+
+    public List<Node> GetNeighbors(Node node)
+    {
+        List<Node> neighbors = new List<Node>();
+
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+
+                    int checkX = node.gridX + dx;
+                    int checkY = node.gridY + dy;
+                    int checkZ = node.gridZ + dz;
+
+                    if (checkX >= 0 && checkX < gridSizeX &&
+                        checkY >= 0 && checkY < gridSizeY &&
+                        checkZ >= 0 && checkZ < gridSizeZ)
                     {
-                        GameObject cubeDisplay = Instantiate(voxelCubePrefab, worldPoint, Quaternion.identity);
-                        cubeDisplay.transform.localScale = Vector3.one * (nodeDiameter * 0.95f);
-                        cubeDisplay.transform.parent = currentContainer.transform;
-
-                        MeshRenderer mr = cubeDisplay.GetComponent<MeshRenderer>();
-                        if (mr != null && walkableMaterial != null && blockedMaterial != null)
-                        {
-                            mr.material = (isWalkable) ? walkableMaterial : blockedMaterial;
-                        }
+                        neighbors.Add(grid[checkX, checkY, checkZ]);
                     }
                 }
             }
         }
-        Debug.Log($"🎉 Spatial Discretization Complete! Created a matrix graph of {gridSizeX}x{gridSizeY}x{gridSizeZ} ({grid.Length} total nodes).");
+
+        return neighbors;
     }
 
     public Node GetNodeFromWorldPosition(Vector3 worldPosition)
     {
-        float percentX = (worldPosition.x + gridWorldSize.x / 2) / gridWorldSize.x;
-        float percentY = (worldPosition.y + gridWorldSize.y / 2) / gridWorldSize.y;
-        float percentZ = (worldPosition.z + gridWorldSize.z / 2) / gridWorldSize.z;
+        float percentX = (worldPosition.x - transform.position.x + gridWorldSize.x / 2f) / gridWorldSize.x;
+        float percentY = (worldPosition.y - transform.position.y + gridWorldSize.y / 2f) / gridWorldSize.y;
+        float percentZ = (worldPosition.z - transform.position.z + gridWorldSize.z / 2f) / gridWorldSize.z;
 
         percentX = Mathf.Clamp01(percentX);
         percentY = Mathf.Clamp01(percentY);
@@ -111,25 +138,29 @@ public class GridVoxelizer : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        // Always draw the outer boundary wireframe box of your 30x10x30 testing arena
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireCube(transform.position, gridWorldSize);
 
-        // Lightweight Editor View Rendering: Draws node states without lagging your graphics thread
-        if (grid != null && !instantiatePhysicalCubes)
-        {
-            foreach (Node n in grid)
-            {
-                // Unwalkable nodes show up as sharp red boxes, walkable areas are transparent clear blue outlines
-                Gizmos.color = (n.isWalkable) ? new Color(0, 0.5f, 1f, 0.05f) : new Color(1f, 0f, 0f, 0.4f);
+        if (!drawGizmos || grid == null) return;
 
-                if (!n.isWalkable)
+        foreach (Node n in grid)
+        {
+            if (n == null) continue;
+
+            if (n.isWalkable)
+            {
+                Gizmos.color = new Color(0f, 0.6f, 1f, 0.2f);
+                Gizmos.DrawWireCube(n.worldPosition, Vector3.one * (nodeDiameter * 0.9f));
+            }
+            else
+            {
+                float groundY = GetTerrainHeightAtPosition(n.worldPosition);
+                float idealSurfaceY = groundY + nodeRadius;
+
+                if (Mathf.Abs(n.worldPosition.y - idealSurfaceY) <= nodeRadius)
                 {
-                    Gizmos.DrawCube(n.worldPosition, Vector3.one * (nodeDiameter * 0.9f));
-                }
-                else
-                {
-                    Gizmos.DrawWireCube(n.worldPosition, Vector3.one * nodeDiameter);
+                    Gizmos.color = new Color(1f, 0f, 0f, 0.35f);
+                    Gizmos.DrawCube(n.worldPosition, Vector3.one * (nodeDiameter * 0.8f));
                 }
             }
         }
