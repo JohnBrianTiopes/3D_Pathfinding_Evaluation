@@ -11,22 +11,19 @@ This project serves as a research framework to evaluate the computational effici
 
 To ensure a rigorous quantitative analysis, the testing framework isolates exactly two distinct factors (Independent Variables) across multiple evaluated outcomes (Dependent Variables):
 
-#### 1. Independent Variables (The Factors)
+#### 1. Independent Variable (The Factors)
 * **Factor A: Pathfinding Algorithm Model** (Determines the search logic strategy)
     * *Level 1 [Control Baseline]:* Dijkstra's Algorithm (Uninformed uniform-cost exploration)
     * *Level 2 [Heuristic-Driven]:* $A^*$ Pathfinding (Standard informed heuristic search)
     * *Level 3 [Optimized Voxel Search]:* 3D Jump Point Search / JPS (Optimized heuristic-driven node-pruning search)
-* **Factor B: Environmental Constraint Complexity** (Determines the dynamic obstacle density)
-    * *Level 1:* Low Density (Open environment with minor path blockages)
-    * *Level 2:* Medium Density (Moderate static and dynamic cluster blockages)
-    * *Level 3:* High Density (Highly congested layout with frequent real-time obstruction shifts)
+
 
 #### 2. Dependent Variables (The Performance Metrics)
 * **Execution Time:** Calculated precisely in milliseconds ($ms$) taken to compute a valid route.
 * **Node Exploration Count:** Total number of spatial voxel processing cycles executed during a search.
-* **Path Length / Optimality:** The final cumulative vector distance of the generated path.
+* **Path Length:** The final cumulative vector distance of the generated path.
 * **Success Rate:** The statistical percentage of completed trials that successfully reach the target destination.
-* **Replanning Efficiency:** The comparative execution window ($ms$) required to dynamically recalculate a path upon real-time environmental changes.
+* **Replanning Time:** The comparative execution window ($ms$) required to dynamically recalculate a path upon real-time environmental changes.
 
 ---
 
