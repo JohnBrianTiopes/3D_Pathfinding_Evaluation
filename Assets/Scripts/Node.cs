@@ -16,10 +16,8 @@ public class Node
     public float hCost;              // Heuristic estimate to target node (A* only)
     public Node parent;              // Link pointer to retrace the final optimal path
 
-    // Fast property helper for A* evaluation sorting
     public float fCost => gCost + hCost;
 
-    // Constructor to initialize each 3D voxel node
     public Node(bool walkable, Vector3 position, int x, int y, int z)
     {
         isWalkable = walkable;
